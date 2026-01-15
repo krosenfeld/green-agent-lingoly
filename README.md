@@ -85,3 +85,9 @@ ghcr.io/<your-username>/<your-repo-name>:1
 Once the workflow completes, find your Docker image in the Packages section (right sidebar of your repository). Configure the package visibility in package settings.
 
 > **Note:** Organization repositories may need package write permissions enabled manually (Settings → Actions → General). Version tags must follow [semantic versioning](https://semver.org/) (e.g., `v1.0.0`).
+
+## About the benchmark
+
+**LINGOLY: A Benchmark of Olympiad-Level Linguistic Reasoning Puzzles in Low-Resource and Extinct Languages** [arxiv](https://arxiv.org/abs/2406.06196)
+
+There are 1,133 subquestions in total, from 204 questions and 90 puzzle sheets.

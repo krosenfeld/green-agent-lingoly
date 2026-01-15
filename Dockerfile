@@ -5,6 +5,7 @@ USER agent
 WORKDIR /home/agent
 
 COPY pyproject.toml uv.lock README.md ./
+COPY data data
 COPY src src
 
 RUN \
