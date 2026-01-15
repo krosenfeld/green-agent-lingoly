@@ -1,6 +1,6 @@
-# A2A Agent Template
+# Lingloly Green Agent
 
-A minimal template for building [A2A (Agent-to-Agent)](https://a2a-protocol.org/latest/) green agents compatible with the [AgentBeats](https://agentbeats.dev) platform.
+[LINGOLY](https://arxiv.org/abs/2406.06196) using [A2A (Agent-to-Agent)](https://a2a-protocol.org/latest/) green agents compatible with the [AgentBeats](https://agentbeats.dev) platform.
 
 ## Project Structure
 
@@ -19,19 +19,9 @@ pyproject.toml    # Python dependencies
    └─ test-and-publish.yml # CI workflow
 ```
 
-## Getting Started
-
-1. **Create your repository** - Click "Use this template" to create your own repository from this template
-
-2. **Implement your agent** - Add your agent logic to [`src/agent.py`](src/agent.py)
-
-3. **Configure your agent card** - Fill in your agent's metadata (name, skills, description) in [`src/server.py`](src/server.py)
-
-4. **Write your tests** - Add custom tests for your agent in [`tests/test_agent.py`](tests/test_agent.py)
-
-For a concrete example of implementing a green agent using this template, see this [draft PR](https://github.com/RDI-Foundation/green-agent-template/pull/3).
-
 ## Running Locally
+
+You will need a Hugging Face Token (`HF_TOKEN`) with read access to the [LINGOLY](https://huggingface.co/datasets/ambean/lingOly) dataset on huggingface.
 
 ```bash
 # Install dependencies
@@ -62,7 +52,7 @@ uv sync --extra test
 # Start your agent (uv or docker; see above)
 
 # Run tests against your running agent URL
-uv run pytest --agent-url http://localhost:9009
+uv run pytest tests/test_agent.py --agent-url http://localhost:9009
 ```
 
 ## Publishing
@@ -85,3 +75,23 @@ ghcr.io/<your-username>/<your-repo-name>:1
 Once the workflow completes, find your Docker image in the Packages section (right sidebar of your repository). Configure the package visibility in package settings.
 
 > **Note:** Organization repositories may need package write permissions enabled manually (Settings → Actions → General). Version tags must follow [semantic versioning](https://semver.org/) (e.g., `v1.0.0`).
+
+## About the benchmark
+
+**LINGOLY: A Benchmark of Olympiad-Level Linguistic Reasoning Puzzles in Low-Resource and Extinct Languages** [arxiv](https://arxiv.org/abs/2406.06196)
+
+There are 1,133 subquestions in total, from 204 questions and 90 puzzle sheets.
+
+You can cite LINGOLY:
+
+```bibtex
+@article{beanLINGOLYBenchmarkOlympiadLevel2024,
+  title = {{LINGOLY}: A Benchmark of Olympiad-Level Linguistic Reasoning Puzzles in Low-Resource and Extinct Languages},
+  shorttitle = {{LINGOLY}},
+  url = {http://arxiv.org/abs/2406.06196},
+  author = {Bean, Andrew M. and Hellsten, Simi and Mayne, Harry and Magomere, Jabez and Chi, Ethan A. and Chi, Ryan and Hale, Scott A. and Kirk, Hannah Rose},
+  month = jun,
+  year = {2024},
+  keywords = {Computer Science - Computation and Language}
+}
+```

@@ -24,16 +24,25 @@ def main():
     # See: https://a2a-protocol.org/latest/tutorials/python/3-agent-skills-and-card/
     
     skill = AgentSkill(
-        id="",
-        name="",
-        description="",
-        tags=[],
-        examples=[]
+        id="administer_linguistic_reasoning_test",
+        name="Administer Linguistic Reasoning Test",
+        description="Administer a linguistic reasoning test to a test taker.",
+        tags=["linguistic reasoning"],
+        examples=["""
+{
+  "participants": {
+    "test_taker": "https://test-taker.example.com:443",
+  },
+  "config": {
+    "questions_limit": "none",
+  }
+}
+"""]
     )
 
     agent_card = AgentCard(
-        name="",
-        description="",
+        name="Linguistic Reasoning Test Administrator",
+        description="Administer a linguistic reasoning test to a test taker.",
         url=args.card_url or f"http://{args.host}:{args.port}/",
         version='1.0.0',
         default_input_modes=['text'],
