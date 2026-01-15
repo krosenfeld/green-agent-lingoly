@@ -24,12 +24,12 @@ def listtostr(l):
         return l
 
 
-async def score_responses(agent, response):
+async def score_responses(agent, response, answers):
     responses = pd.DataFrame(response)
 
-    responses.set_index("overall_question_n", inplace=True, drop=False)
+    # responses.set_index("overall_question_n", inplace=True, drop=False)
 
-    responses["correct_answers"] = agent.answers[: len(responses)]
+    responses["correct_answers"] = answers
 
     responses["model_answers"] = responses["model_answers"].apply(
         lambda x: {k: listtostr(v) for k, v in x.items()}
@@ -191,6 +191,15 @@ async def unify_responses(agent, responses, updater=None):
     unified["Subjects"] = unified["Subjects"].map(subjects_map)
 
     eval_names = [k+'_score' for k in list(agent.evaluation_modules.keys())] + ["exact_match_score"]
+
+    result = unified.agg({eval_name: "mean" for eval_name in eval_names})
+    result_dict = {
+        str(k): value 
+        for k, value in result.items()
+    }
+
+    # Alsocore by "level and score" and "subjects"
+
     result = unified.groupby(["Level and Score", "Subjects"]).agg(
         {eval_name: "mean" for eval_name in eval_names}
     )
@@ -203,13 +212,15 @@ async def unify_responses(agent, responses, updater=None):
             ),
         )
 
+
     # Stack to create a single Series with a 3-level MultiIndex
     stacked = result.stack()
 
     # Join the index levels with underscores
-    result_dict = {
+    result_dict.update({
         '_'.join(map(str, idx)): value 
-        for idx, value in stacked.items()
-    }
+            for idx, value in stacked.items()
+        }
+    )
 
     return result_dict

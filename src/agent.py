@@ -105,7 +105,10 @@ class Agent:
             self.prompts, self.answers, self.indices = load_all_questions(dataset)
 
             # Limit the number of questions to the questions_limit
-            max_ind = min(request.config["questions_limit"], len(self.prompts))
+            if isinstance(request.config["questions_limit"], int):
+                max_ind = min(request.config["questions_limit"], len(self.prompts))
+            else:
+                max_ind = len(self.prompts)
             self.prompts = self.prompts[:max_ind]
             self.answers = self.answers[:max_ind]
             self.indices = self.indices[:max_ind]
@@ -115,7 +118,7 @@ class Agent:
                 await updater.update_status(
                     TaskState.working,
                     new_agent_text_message(
-                        f"Getting responses for question {i}."
+                        f"Iteration {i}/{max_ind-1}."
                     ),
                 )
                 responses = await self.get_responses(
@@ -128,13 +131,9 @@ class Agent:
                     "model_answers": responses,
                     # "raw_response": raw_response,
                 }
-                await updater.update_status(
-                    TaskState.working,
-                    new_agent_text_message(
-                        f"Scoring responses for question overall question number {index}."
-                    ),
-                )
-                scored_responses = await score_responses(self, [rs])
+
+                scored_responses = await score_responses(self, [rs], [answer])
+        
                 if results is None:
                     results = scored_responses
                 else:
@@ -142,17 +141,7 @@ class Agent:
 
             responses = results
 
-            responses.to_csv("responses.csv")
-
-            await updater.update_status(
-                TaskState.working,
-                new_agent_text_message(
-                    "Unifying responses."
-                ),
-            )
-
             result = await unify_responses(self, responses, updater)
-
 
             await updater.add_artifact(
                 parts=[
@@ -172,25 +161,9 @@ class Agent:
     async def get_responses(self, participants, question, answer, updater = None):
         """Adapted from https://github.com/am-bean/lingOly/blob/main/testing/code/prompt_models.py"""
 
-        if updater is not None:
-            await updater.update_status(
-                TaskState.working,
-                new_agent_text_message(
-                    f"Getting responses for question {question}."
-                ),
-            )
-
         prediction = await self.messenger.talk_to_agent(
             question, str(participants["test_taker"]), new_conversation=True
         )
-
-        if updater is not None:
-            await updater.update_status(
-                TaskState.working,
-                new_agent_text_message(
-                    f"Received response: {prediction}."
-                ),
-            )
 
         responses, _ = parse_response(prediction, answer)
         return responses

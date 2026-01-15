@@ -34,7 +34,7 @@ def main():
     "test_taker": "https://test-taker.example.com:443",
   },
   "config": {
-    "questions_limit": 2,
+    "questions_limit": "none",
   }
 }
 """]

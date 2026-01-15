@@ -1,6 +1,6 @@
-# A2A Agent Template
+# Lingloly Green Agent
 
-A minimal template for building [A2A (Agent-to-Agent)](https://a2a-protocol.org/latest/) green agents compatible with the [AgentBeats](https://agentbeats.dev) platform.
+[LINGOLY](https://arxiv.org/abs/2406.06196) using [A2A (Agent-to-Agent)](https://a2a-protocol.org/latest/) green agents compatible with the [AgentBeats](https://agentbeats.dev) platform.
 
 ## Project Structure
 
@@ -91,3 +91,17 @@ Once the workflow completes, find your Docker image in the Packages section (rig
 **LINGOLY: A Benchmark of Olympiad-Level Linguistic Reasoning Puzzles in Low-Resource and Extinct Languages** [arxiv](https://arxiv.org/abs/2406.06196)
 
 There are 1,133 subquestions in total, from 204 questions and 90 puzzle sheets.
+
+You can cite LINGOLY:
+
+```bibtex
+@article{beanLINGOLYBenchmarkOlympiadLevel2024,
+  title = {{LINGOLY}: A Benchmark of Olympiad-Level Linguistic Reasoning Puzzles in Low-Resource and Extinct Languages},
+  shorttitle = {{LINGOLY}},
+  url = {http://arxiv.org/abs/2406.06196},
+  author = {Bean, Andrew M. and Hellsten, Simi and Mayne, Harry and Magomere, Jabez and Chi, Ethan A. and Chi, Ryan and Hale, Scott A. and Kirk, Hannah Rose},
+  month = jun,
+  year = {2024},
+  keywords = {Computer Science - Computation and Language}
+}
+```
