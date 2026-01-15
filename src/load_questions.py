@@ -99,5 +99,5 @@ def load_all_questions(
             question, answer = load_question(qsheet, i, no_context)
             questions.append(question)
             answers.append(answer)
-            indices.append(i)
+            indices.append(qsheet["overall_question_n"])
     return questions, answers, indices

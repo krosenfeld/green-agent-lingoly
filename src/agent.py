@@ -9,14 +9,17 @@ from messenger import Messenger
 import datasets
 import dotenv
 import evaluate
+import logging
 import pandas as pd
 
 from load_questions import load_all_questions
 from response import parse_response
-from score import score_responses
+from score import score_responses, unify_responses
 
 dotenv.load_dotenv()
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("administrator")
 
 class EvalRequest(BaseModel):
     """Request format sent by the AgentBeats platform to green agents."""
@@ -32,6 +35,8 @@ class Agent:
     required_config_keys: list[str] = ["questions_limit"]
 
     def __init__(self):
+        logger.info("Administrator initializing")
+
         self.messenger = Messenger()
 
         # Initialize empty lists for prompts, answers, and indices
@@ -94,6 +99,7 @@ class Agent:
         )
 
         try:
+
             # Load the data
             dataset = datasets.load_dataset("ambean/lingOly", split="test")
             self.prompts, self.answers, self.indices = load_all_questions(dataset)
@@ -105,17 +111,30 @@ class Agent:
             self.indices = self.indices[:max_ind]
 
             results = None
-            for prompt, answer, index in zip(self.prompts, self.answers, self.indices):
-                responses, _ = await self.get_responses(
-                    request.participants, prompt, answer
+            for i, (prompt, answer, index) in enumerate(zip(self.prompts, self.answers, self.indices)):
+                await updater.update_status(
+                    TaskState.working,
+                    new_agent_text_message(
+                        f"Getting responses for question {i}."
+                    ),
+                )
+                responses = await self.get_responses(
+                    request.participants, prompt, answer, updater=updater
                 )
                 rs = {
-                    # "questions": batch["questions"][0],
-                    "overall_question_n": index[0],
+                    "questions": prompt,
+                    # "overall_question_n": batch["overall_question_n"][0],
+                    "overall_question_n": index,
                     "model_answers": responses,
                     # "raw_response": raw_response,
                 }
-                scored_responses = score_responses(self, rs)
+                await updater.update_status(
+                    TaskState.working,
+                    new_agent_text_message(
+                        f"Scoring responses for question overall question number {index}."
+                    ),
+                )
+                scored_responses = await score_responses(self, [rs])
                 if results is None:
                     results = scored_responses
                 else:
@@ -123,16 +142,24 @@ class Agent:
 
             responses = results
 
-            responses.to_csv("../data/responses.csv")
+            responses.to_csv("responses.csv")
+
+            await updater.update_status(
+                TaskState.working,
+                new_agent_text_message(
+                    "Unifying responses."
+                ),
+            )
+
+            result = await unify_responses(self, responses, updater)
+
 
             await updater.add_artifact(
                 parts=[
-                    Part(root=TextPart(text="We have finished scoring the responses.")),
+                    Part(root=TextPart(text="I have finished scoring the responses.")),
                     Part(
                         root=DataPart(
-                            data={
-                                "score": 0
-                            }
+                            data=result
                         )
                     ),
                 ],
@@ -142,28 +169,28 @@ class Agent:
         finally:
             self.messenger.reset()
 
-            # await updater.add_artifact(
-            #     parts=[
-            #         Part(root=TextPart(text=f"Prompt {i}.")),
-            #         Part(
-            #             root=DataPart(
-            #                 data={
-            #                     "exact_match_score": scores["exact_match_score"].tolist(),
-            #                     "bleu_score": scores["bleu_score"].tolist(),
-            #                     "rouge_score": scores["rouge_score"].tolist(),
-            #                     "chrf_score": scores["chrf_score"].tolist(),
-            #                 }
-            #             )
-            #         ),
-            #     ],
-            #     name=f"Result {i}",
-            # )
-
-    async def get_responses(self, participants, question, answer):
+    async def get_responses(self, participants, question, answer, updater = None):
         """Adapted from https://github.com/am-bean/lingOly/blob/main/testing/code/prompt_models.py"""
+
+        if updater is not None:
+            await updater.update_status(
+                TaskState.working,
+                new_agent_text_message(
+                    f"Getting responses for question {question}."
+                ),
+            )
 
         prediction = await self.messenger.talk_to_agent(
             question, str(participants["test_taker"]), new_conversation=True
         )
+
+        if updater is not None:
+            await updater.update_status(
+                TaskState.working,
+                new_agent_text_message(
+                    f"Received response: {prediction}."
+                ),
+            )
+
         responses, _ = parse_response(prediction, answer)
         return responses
