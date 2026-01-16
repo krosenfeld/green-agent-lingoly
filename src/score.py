@@ -198,29 +198,20 @@ async def unify_responses(agent, responses, updater=None):
         for k, value in result.items()
     }
 
-    # Alsocore by "level and score" and "subjects"
+    # Also score by "level and score" and "subjects"
 
-    result = unified.groupby(["Level and Score", "Subjects"]).agg(
-        {eval_name: "mean" for eval_name in eval_names}
-    )
+    # result = unified.groupby(["Level and Score", "Subjects"]).agg(
+    #     {eval_name: "mean" for eval_name in eval_names}
+    # )
 
-    if updater is not None:
-        await updater.update_status(
-            TaskState.working,
-            new_agent_text_message(
-                "Result: " + str(result.head().to_string())
-            ),
-        )
+    # # Stack to create a single Series with a 3-level MultiIndex
+    # stacked = result.stack()
 
-
-    # Stack to create a single Series with a 3-level MultiIndex
-    stacked = result.stack()
-
-    # Join the index levels with underscores
-    result_dict.update({
-        '_'.join(map(str, idx)): value 
-            for idx, value in stacked.items()
-        }
-    )
+    # # Join the index levels with underscores
+    # result_dict.update({
+    #     '_'.join(map(str, idx)): value 
+    #         for idx, value in stacked.items()
+    #     }
+    # )
 
     return result_dict

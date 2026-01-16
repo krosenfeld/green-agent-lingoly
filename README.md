@@ -1,4 +1,4 @@
-# Lingloly Green Agent
+# LINGOLY Green Agent
 
 [LINGOLY](https://arxiv.org/abs/2406.06196) using [A2A (Agent-to-Agent)](https://a2a-protocol.org/latest/) green agents compatible with the [AgentBeats](https://agentbeats.dev) platform.
 

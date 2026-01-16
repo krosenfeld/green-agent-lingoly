@@ -21,6 +21,7 @@ dotenv.load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("administrator")
 
+
 class EvalRequest(BaseModel):
     """Request format sent by the AgentBeats platform to green agents."""
 
@@ -99,7 +100,6 @@ class Agent:
         )
 
         try:
-
             # Load the data
             dataset = datasets.load_dataset("ambean/lingOly", split="test")
             self.prompts, self.answers, self.indices = load_all_questions(dataset)
@@ -114,12 +114,12 @@ class Agent:
             self.indices = self.indices[:max_ind]
 
             results = None
-            for i, (prompt, answer, index) in enumerate(zip(self.prompts, self.answers, self.indices)):
+            for i, (prompt, answer, index) in enumerate(
+                zip(self.prompts, self.answers, self.indices)
+            ):
                 await updater.update_status(
                     TaskState.working,
-                    new_agent_text_message(
-                        f"Iteration {i}/{max_ind-1}."
-                    ),
+                    new_agent_text_message(f"Iteration {i}/{max_ind - 1}."),
                 )
                 responses = await self.get_responses(
                     request.participants, prompt, answer, updater=updater
@@ -133,7 +133,7 @@ class Agent:
                 }
 
                 scored_responses = await score_responses(self, [rs], [answer])
-        
+
                 if results is None:
                     results = scored_responses
                 else:
@@ -145,12 +145,7 @@ class Agent:
 
             await updater.add_artifact(
                 parts=[
-                    Part(root=TextPart(text="I have finished scoring the responses.")),
-                    Part(
-                        root=DataPart(
-                            data=result
-                        )
-                    ),
+                    Part(root=DataPart(data=result)),
                 ],
                 name="Result",
             )
@@ -158,7 +153,7 @@ class Agent:
         finally:
             self.messenger.reset()
 
-    async def get_responses(self, participants, question, answer, updater = None):
+    async def get_responses(self, participants, question, answer, updater=None):
         """Adapted from https://github.com/am-bean/lingOly/blob/main/testing/code/prompt_models.py"""
 
         prediction = await self.messenger.talk_to_agent(
