@@ -1,19 +1,26 @@
 # LINGOLY Green Agent
 
-[LINGOLY](https://arxiv.org/abs/2406.06196) using [A2A (Agent-to-Agent)](https://a2a-protocol.org/latest/) green agents compatible with the [AgentBeats](https://agentbeats.dev) platform.
+[LINGOLY](https://arxiv.org/abs/2406.06196) benchmark using [A2A (Agent-to-Agent)](https://a2a-protocol.org/latest/) green agent compatible with the [AgentBeats](https://agentbeats.dev) platform.
 
 ## Project Structure
 
 ```
 src/
-├─ server.py      # Server setup and agent card configuration
-├─ executor.py    # A2A request handling
-├─ agent.py       # Your agent implementation goes here
-└─ messenger.py   # A2A messaging utilities
+├─ server.py          # Server setup and agent card configuration
+├─ executor.py        # A2A request handling
+├─ agent.py           # Agent implementation
+├─ messenger.py       # A2A messaging utilities
+├─ load_questions.py  # LINGOLY dataset loading
+├─ paths.py           # Project path configuration
+├─ response.py        # Response parsing utilities
+├─ score.py           # Response scoring logic
+└─ scoring_methods.py # Scoring helper methods
 tests/
-└─ test_agent.py  # Agent tests
-Dockerfile        # Docker configuration
-pyproject.toml    # Python dependencies
+├─ conftest.py        # Pytest fixtures and configuration
+├─ test_agent.py      # A2A conformance tests
+├─ test_dataset.py    # Dataset loading tests
+Dockerfile            # Docker configuration
+pyproject.toml        # Python dependencies
 .github/
 └─ workflows/
    └─ test-and-publish.yml # CI workflow
